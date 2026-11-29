@@ -6,7 +6,7 @@
   <title>Khamcast | پادکست پیکسلی</title>
   <meta name="description" content="Khamcast — پادکست پیکسلی! اپیزودها را بشنوید و از طریق RSS در اپلیکیشنهای پادگیر دنبال کنید." />
   <meta property="og:title" content="Khamcast | پادکست پیکسلی" />
-  <meta property="og:description" content="یه پادکست کاملاً پیکسلی 🎙🍄" />
+  <meta property="og:description" content="اپیزودها رو بشنو و فید KHAMCAST رو دنبال کن 🎙🍄" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://khamcast.com" />
   <meta property="og:image" content="https://khamcast.com/cover.jpg" />
@@ -126,13 +126,6 @@
     }
     .feed-link:hover { color: #fff; border-color: #fff; }
 
-    .notify { display: flex; gap: 10px; max-width: 480px; margin: 0 auto; }
-    .notify input {
-      flex: 1; min-width: 0; background: var(--ink); border: 3px solid var(--line);
-      color: var(--cream); font: inherit; font-size: 14px; padding: 10px 12px; outline: none; text-align: right;
-    }
-    .notify input:focus { border-color: var(--blue); }
-    .notify input::placeholder { color: #6b76a8; }
     .btn {
       border: 3px solid #fff; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700;
       color: #fff; background: var(--red); padding: 9px 18px;
@@ -141,7 +134,6 @@
     }
     .btn:hover { background: #ff5252; }
     .btn:active { transform: translate(4px,4px); box-shadow: 0 0 0 var(--ink), 4px 4px 0 var(--red-dark); }
-    .hint { margin-top: 12px; font-size: 12px; color: #6b76a8; }
 
     .section-title {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -230,8 +222,6 @@
 
     @media (max-width: 520px) {
       .hero { padding-top: 30px; }
-      .notify { flex-direction: column; }
-      .notify input { text-align: center; padding: 12px; }
       .chip { display: none; }
       .panel { padding: 20px; }
     }
@@ -270,15 +260,9 @@
         <span class="start-badge">🎙 PIXEL PODCAST · LEVEL 1</span>
         <h1>خوش آمدی به <span class="name">KHAMCAST</span><span class="cursor"></span></h1>
         <p class="lead">
-          یه پادکست کاملاً پیکسلی! اپیزودها رو همینجا گوش بده یا لینک RSS رو در اپلیکیشن پادگیرت اضافه کن تا هر قسمت جدید، یه مرحله تازه باشه 🍄
+          اپیزودها رو همینجا گوش بده یا لینک RSS رو در اپلیکیشن پادگیرت اضافه کن تا هر قسمت جدید، یه مرحله تازه باشه 🍄
         </p>
         <a class="feed-link" href="/feed.xml" target="_blank" rel="noopener">📡 لینک RSS برای پادگیرها</a>
-
-        <form class="notify" id="notifyForm">
-          <input type="email" id="email" placeholder="ایمیلت رو بذار تا خبر شی..." aria-label="ایمیل" required />
-          <button class="btn" type="submit">خبرم کن!</button>
-        </form>
-        <p class="hint" id="hint">NO SPAM · فقط خبر خوب 🎧</p>
       </section>
 
       <div class="section-title">
@@ -312,15 +296,6 @@
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
-
-    document.getElementById('notifyForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const email = document.getElementById('email').value.trim();
-      const hint = document.getElementById('hint');
-      hint.textContent = 'LEVEL UP! ایمیل ' + email + ' ثبت شد 🎉';
-      hint.style.color = '#3ec46d';
-      this.reset();
-    });
 
     function pixelStar() {
       const container = document.querySelector('.stars');
