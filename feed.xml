@@ -7,12 +7,12 @@
     <description>پادکست Khamcast؛ گفتگوها و داستانهای صوتی تازه، به زبانی ساده و صمیمی.</description>
     <language>fa</language>
     <copyright>© 2026 Khamcast</copyright>
-    <managingEditor>hello@khamcast.com (atomAli)</managingEditor>
-    <webMaster>hello@khamcast.com (atomAli)</webMaster>
-    <lastBuildDate>Sun, 29 Nov 2026 14:23:36 GMT</lastBuildDate>
-    <generator>Khamcast feed generator</generator>
+    <managingEditor>hello@khamcast.com (Ali Khlili / Arj)</managingEditor>
+    <webMaster>hello@khamcast.com (Ali Khlili / Arj)</webMaster>
+    <lastBuildDate>Sun, 29 Nov 2026 20:09:54 GMT</lastBuildDate>
+    <generator>Khamcast admin</generator>
     <itunes:type>episodic</itunes:type>
-    <itunes:author>atomAli</itunes:author>
+    <itunes:author>Ali Khlili / Arj</itunes:author>
     <itunes:summary>پادکست Khamcast؛ گفتگوها و داستانهای صوتی تازه، به زبانی ساده و صمیمی.</itunes:summary>
     <itunes:owner>
       <itunes:name>atomAli</itunes:name>
@@ -27,7 +27,7 @@
       <title>نمونه: معرفی Khamcast</title>
       <description>این یک قسمت آزمایشی است تا پخشکنندهها و RSS یاورها را تست کنید. قبل از ارسال به اپ استورها، آن را با اولین اپیزود واقعی جایگزین یا حذف کنید.</description>
       <itunes:summary>این یک قسمت آزمایشی است تا پخشکنندهها و RSS یاورها را تست کنید. قبل از ارسال به اپ استورها، آن را با اولین اپیزود واقعی جایگزین یا حذف کنید.</itunes:summary>
-      <itunes:author>atomAli</itunes:author>
+      <itunes:author>Ali Khlili / Arj</itunes:author>
       <itunes:episode>0</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:duration>00:12</itunes:duration>
