@@ -14,7 +14,13 @@
 
 ## پنل مدیریت (سادهترین راه)
 
-به آدرس https://khamcast.com/admin/ بروید. با یک GitHub Personal Access Token (Fine-grained، دسترسی `Contents: Read and write` فقط به مخزن `atomAli/khamcast`) وارد شوید. از آنجا میتوانید:
+پنل توسط Routing Middleware محافظت میشود و بدون کلید مخفی، آدرس `/admin/` برگردانده میشود (404). آدرس ورود را فقط نزد خود نگه دارید:
+
+`https://khamcast.com/admin/?key=<KHAMCAST_ADMIN_SECRET>`
+
+مقدار secret در Environment Variables پروژه Vercel به نام `KHAMCAST_ADMIN_SECRET` ذخیره شده است. با باز کردن لینک بالا، کوکی امن HttpOnly تنظیم میشود و کلید از نوار آدرس حذف میشود.
+
+سپس با یک GitHub Personal Access Token (Fine-grained، دسترسی `Contents: Read and write` فقط به مخزن `atomAli/khamcast`) وارد شوید. از آنجا میتوانید:
 
 - اپیزود جدید آپلود کنید (فایل MP3 + عنوان + توضیحات؛ مدتزمانبهصورت خودکار خوانده میشود).
 - اپیزودها را از فید حذف کنید.
