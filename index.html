@@ -163,7 +163,51 @@
     .meta { font-size: 12px; color: var(--muted); direction: ltr; }
     .episode h3 { font-size: 18px; color: var(--cream); margin: 10px 0; }
     .episode p { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 2; }
-    .episode audio { width: 100%; height: 42px; filter: sepia(.25) saturate(1.4); }
+    .player {
+      display: flex; align-items: center; gap: 10px; direction: ltr;
+      background: var(--ink); border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 rgba(0,0,0,.55); padding: 10px;
+    }
+    .play-btn {
+      width: 42px; height: 42px; flex: none; display: grid; place-items: center;
+      background: var(--green); color: var(--ink); border: 3px solid #fff;
+      box-shadow: 3px 3px 0 var(--ink); font: inherit; font-size: 18px; cursor: pointer;
+      transition: transform .08s steps(2);
+    }
+    .play-btn:active { transform: translate(3px,3px); box-shadow: 0 0 0 var(--ink); }
+    .eq { display: flex; align-items: flex-end; gap: 2px; height: 18px; width: 14px; flex: none; }
+    .eq i { width: 3px; height: 6px; background: var(--yellow); animation: eq .6s steps(3) infinite alternate; }
+    .eq i:nth-child(2) { animation-delay: .15s; }
+    .eq i:nth-child(3) { animation-delay: .3s; }
+    .eq i:nth-child(4) { animation-delay: .45s; }
+    .eq.idle i { animation: none; height: 4px; background: var(--line); }
+    @keyframes eq { from { height: 4px } to { height: 18px } }
+
+    .track {
+      flex: 1; height: 16px; position: relative; cursor: pointer;
+      background: #070814; border: 3px solid var(--line);
+    }
+    .track .fill { height: 100%; width: 0; background: var(--yellow); }
+    .track .knob {
+      position: absolute; top: -6px; left: 0; width: 8px; height: 22px;
+      background: #fff; transform: translateX(-50%); pointer-events: none;
+    }
+    .time {
+      flex: none; min-width: 94px; text-align: right; font-size: 12px;
+      color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .vol-btn {
+      width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+      background: var(--panel-2); color: var(--cream); border: 3px solid var(--line);
+      font: inherit; font-size: 14px; cursor: pointer;
+    }
+    .vol-btn:hover { border-color: var(--cream); }
+
+    @media (max-width: 520px) {
+      .player { gap: 7px; padding: 8px; }
+      .time { min-width: 74px; font-size: 11px; }
+      .eq { display: none; }
+    }
 
     .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 18px; }
     .feature {
@@ -291,6 +335,114 @@
     }
     pixelStar();
 
+    let activeAudio = null;
+
+    function fmtTime(seconds) {
+      if (!Number.isFinite(seconds)) return '00:00';
+      const total = Math.floor(seconds);
+      const pad = (n) => String(n).padStart(2, '0');
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function createPlayer(ep) {
+      const audio = document.createElement('audio');
+      audio.preload = 'metadata';
+      audio.src = ep.audioUrl;
+
+      const player = document.createElement('div');
+      player.className = 'player';
+
+      const play = document.createElement('button');
+      play.className = 'play-btn';
+      play.textContent = '▶';
+      play.setAttribute('aria-label', 'پخش یا توقف اپیزود');
+
+      const eq = document.createElement('div');
+      eq.className = 'eq idle';
+      eq.innerHTML = '<i></i><i></i><i></i><i></i>';
+
+      const track = document.createElement('div');
+      track.className = 'track';
+      track.setAttribute('role', 'slider');
+      track.setAttribute('aria-label', 'پیشرفت پخش');
+      const fill = document.createElement('div');
+      fill.className = 'fill';
+      const knob = document.createElement('div');
+      knob.className = 'knob';
+      track.append(fill, knob);
+
+      const time = document.createElement('span');
+      time.className = 'time';
+      time.textContent = '00:00 / ' + (ep.duration || '--:--');
+
+      const vol = document.createElement('button');
+      vol.className = 'vol-btn';
+      vol.textContent = '🔊';
+      vol.setAttribute('aria-label', 'قطع یا وصل صدا');
+
+      player.append(play, eq, track, time, vol);
+
+      function update() {
+        const duration = audio.duration;
+        const percent = Number.isFinite(duration) && duration > 0
+          ? Math.min(100, (audio.currentTime / duration) * 100) : 0;
+        fill.style.width = percent + '%';
+        knob.style.left = percent + '%';
+        time.textContent = fmtTime(audio.currentTime) + ' / ' +
+          (Number.isFinite(duration) ? fmtTime(duration) : (ep.duration || '--:--'));
+      }
+
+      audio.addEventListener('loadedmetadata', update);
+      audio.addEventListener('timeupdate', update);
+      audio.addEventListener('durationchange', update);
+      audio.addEventListener('play', () => {
+        play.textContent = '❚❚';
+        eq.classList.remove('idle');
+      });
+      audio.addEventListener('pause', () => {
+        play.textContent = '▶';
+        eq.classList.add('idle');
+      });
+      audio.addEventListener('ended', () => {
+        play.textContent = '▶';
+        eq.classList.add('idle');
+        update();
+      });
+
+      play.onclick = async () => {
+        if (audio.paused) {
+          if (activeAudio && activeAudio !== audio) activeAudio.pause();
+          try {
+            await audio.play();
+            activeAudio = audio;
+          } catch (error) {
+            console.error(error);
+          }
+        } else {
+          audio.pause();
+        }
+      };
+
+      track.onclick = (event) => {
+        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        audio.currentTime = ratio * audio.duration;
+        update();
+      };
+
+      vol.onclick = () => {
+        audio.muted = !audio.muted;
+        vol.textContent = audio.muted ? '🔇' : '🔊';
+      };
+
+      update();
+      return player;
+    }
+
     async function loadEpisodes() {
       const list = document.getElementById('episodeList');
       try {
@@ -329,17 +481,12 @@
           top.appendChild(right);
 
           const title = document.createElement('h3');
-          title.textContent = '▶ ' + ep.title;
+          title.textContent = '♪ ' + ep.title;
 
           const desc = document.createElement('p');
           desc.textContent = ep.description || '';
 
-          const audio = document.createElement('audio');
-          audio.controls = true;
-          audio.preload = 'none';
-          audio.src = ep.audioUrl;
-
-          card.append(top, title, desc, audio);
+          card.append(top, title, desc, createPlayer(ep));
           list.appendChild(card);
         });
       } catch (err) {
