@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khamcast | به زودی</title>
-  <meta name="description" content="Khamcast — پادکست و محتوای صوتی تازه. به زودی در khamcast.com" />
-  <meta property="og:title" content="Khamcast | به زودی" />
-  <meta property="og:description" content="جایی برای گوش دادن به حرفهای تازه. به زودی..." />
+  <title>Khamcast | پادکست</title>
+  <meta name="description" content="Khamcast — پادکست و محتوای صوتی تازه. اپیزودها را بشنوید و از طریق RSS در اپلیکیشنهای پادگیر دنبال کنید." />
+  <meta property="og:title" content="Khamcast | پادکست" />
+  <meta property="og:description" content="جایی برای گوش دادن به حرفهای تازه 🎙" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://khamcast.com" />
+  <meta property="og:image" content="https://khamcast.com/cover.jpg" />
+  <link rel="alternate" type="application/rss+xml" title="Khamcast RSS" href="/feed.xml" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%236c5ce7'/%3E%3Cpath d='M28 42v16M44 30v40M60 36v28M76 44v12' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" />
 
   <style>
@@ -181,6 +183,61 @@
     .notify button:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(108, 92, 231, 0.45); }
     .hint { margin-top: 12px; font-size: 12px; color: #72728a; }
 
+    .feed-link {
+      display: inline-block;
+      margin: -6px 0 28px;
+      font-size: 14px;
+      color: #cfc7ff;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(207, 199, 255, 0.5);
+      padding-bottom: 3px;
+    }
+    .feed-link:hover { color: #fff; border-color: #fff; }
+
+    .episodes {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 10px 24px 40px;
+    }
+    .episodes-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .episodes-head h2 { font-size: 26px; }
+    .episodes-head small { color: var(--muted); font-size: 13px; }
+    .episode {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .episode-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .episode-number {
+      font-size: 12px;
+      color: #cfc7ff;
+      background: rgba(108, 92, 231, 0.16);
+      border-radius: 999px;
+      padding: 4px 12px;
+      direction: ltr;
+    }
+    .episode-date { font-size: 12px; color: #76768c; direction: ltr; }
+    .episode h3 { font-size: 19px; margin: 8px 0; }
+    .episode p { font-size: 14px; color: var(--muted); line-height: 1.9; margin-bottom: 16px; }
+    .episode audio { width: 100%; height: 42px; outline: none; }
+    .episode audio::-webkit-media-controls-panel { background: rgba(255, 255, 255, 0.08); }
+
     .features {
       max-width: 1100px;
       margin: 0 auto;
@@ -238,18 +295,26 @@
 
   <main>
     <section class="hero">
-      <span class="coming">🎙 به زودی راه اندازی میشود</span>
+      <span class="coming">🎙 اپیزودهای تازه هر هفته</span>
       <h1>جایی برای <span>Khamcast</span><br />گوش دادن به حرفهای تازه</h1>
       <p class="lead">
-        پادکستها، گفتگوها و داستانهای صوتی موردعلاقهتان،یکجا و ساده.<br />
-        ما مشغول آماده کردن چیز خوبی هستیم — ایمیلتان را بذارید تا اولین نفر خبر شوید.
+        اپیزودها را همینجا بشنوید، یا لینکRSS ما را در اپلیکیشن پادگیرتان اضافه کنید تا بهمحض انتشار قسمت جدید خبر شوید.
       </p>
+      <a class="feed-link" href="/feed.xml" target="_blank" rel="noopener">📡 لینک RSS برای پادگیرها</a>
 
       <form class="notify" id="notifyForm">
         <input type="email" id="email" placeholder="ایمیلتان را وارد کنید" aria-label="ایمیل" required />
         <button type="submit">خبرم کن</button>
       </form>
       <p class="hint" id="hint">هیچ اسپمی وجود نخواهد داشت، فقط خبر خوب 🎧</p>
+    </section>
+
+    <section class="episodes" id="episodes">
+      <div class="episodes-head">
+        <h2>آخرین اپیزودها 🎧</h2>
+        <small>برای گوش دادن در اپلیکیشن پادگیر، RSS را دنبال کنید</small>
+      </div>
+      <div id="episodeList"><p style="color:var(--muted);font-size:14px">در حال بارگذاری اپیزودها...</p></div>
     </section>
 
     <section class="features">
@@ -284,6 +349,61 @@
       hint.style.color = '#7ef0c2';
       this.reset();
     });
+
+    async function loadEpisodes() {
+      const list = document.getElementById('episodeList');
+      try {
+        const res = await fetch('data/episodes.json');
+        if (!res.ok) throw new Error('episodes.json not found');
+        const episodes = (await res.json()).slice().sort(
+          (a, b) => new Date(b.pubDate) - new Date(a.pubDate)
+        );
+
+        list.innerHTML = '';
+        if (!episodes.length) {
+          list.innerHTML = '<p style="color:var(--muted);font-size:14px">اولین اپیزود به زودی اضافه میشود 🎙</p>';
+          return;
+        }
+
+        episodes.forEach((ep) => {
+          const card = document.createElement('article');
+          card.className = 'episode';
+
+          const top = document.createElement('div');
+          top.className = 'episode-top';
+
+          const number = document.createElement('span');
+          number.className = 'episode-number';
+          number.textContent = 'EP ' + String(ep.number ?? '').padStart(2, '0');
+
+          const date = document.createElement('span');
+          date.className = 'episode-date';
+          date.textContent = ep.duration + ' · ' +
+            new Date(ep.pubDate).toLocaleDateString('fa-IR', { year: 'numeric', month: 'short', day: 'numeric' });
+
+          top.append(number, date);
+
+          const title = document.createElement('h3');
+          title.textContent = ep.title;
+
+          const desc = document.createElement('p');
+          desc.textContent = ep.description || '';
+
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.preload = 'none';
+          audio.src = ep.audioUrl;
+
+          card.append(top, title, desc, audio);
+          list.appendChild(card);
+        });
+      } catch (err) {
+        list.innerHTML = '<p style="color:var(--muted);font-size:14px">اپیزودها در دسترس نیستند.</p>';
+        console.error(err);
+      }
+    }
+
+    loadEpisodes();
   </script>
 </body>
 </html>

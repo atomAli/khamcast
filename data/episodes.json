@@ -1,0 +1,14 @@
+[
+  {
+    "number": 0,
+    "title": "نمونه: معرفی Khamcast",
+    "description": "این یک قسمت آزمایشی است تا پخشکنندهها و RSS یاورها را تست کنید. قبل از ارسال به اپ استورها، آن را با اولین اپیزود واقعی جایگزین یا حذف کنید.",
+    "pubDate": "2026-11-29T15:00:00+03:30",
+    "audioUrl": "https://khamcast.com/audio/000.mp3",
+    "bytes": 193140,
+    "duration": "00:12",
+    "image": "https://khamcast.com/cover.jpg",
+    "explicit": false,
+    "type": "full"
+  }
+]

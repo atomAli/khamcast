@@ -1,27 +1,59 @@
 # Khamcast
 
-صفحه معرفی/خوشآمدگویی دامنه [khamcast.com](https://khamcast.com).
+صفحه معرفی و پادکست [khamcast.com](https://khamcast.com).
 
 ## ساختار
 
-- `index.html` — تمام صفحه (HTML + CSS + JS) بدون وابستگی خارجی.
-- دیپلوی production از طریق Vercel و متصل به همین مخزن GitHub (`main`).
+- `index.html` — صفحه سایت + پخشکننده اپیزودها.
+- `cover.jpg` — جلد پادکست (۱۴۰۰×۱۴۰۰، لازم برای اپلیکیشنهای پادگیر).
+- `audio/` — فایلهای صوتی اپیزودها (MP3).
+- `data/show.json` — اطلاعات کلی پادکست (نام، نویسنده، دستهبندی، ایمیل...).
+- `data/episodes.json` — لیست اپیزودها.
+- `scripts/generate-feed.mjs` — سازنده فید RSS.
+- `feed.xml` — فید نهایی که باید به اپلیکیشنهای پادگیر بدهید: https://khamcast.com/feed.xml
+
+## اضافه کردن اپیزود جدید
+
+1. فایل MP3 را در پوشه `audio/` بذارید، مثلاً `audio/001.mp3`.
+2. در `data/episodes.json` یک آبجکت اضافه کنید:
+
+```json
+{
+  "number": 1,
+  "title": "عنوان قسمت",
+  "description": "توضیح کوتاه درباره قسمت",
+  "pubDate": "2026-12-01T10:00:00+03:30",
+  "audioUrl": "https://khamcast.com/audio/001.mp3",
+  "bytes": 12345678,
+  "duration": "28:45"
+}
+```
+
+`bytes` حجم فایل به بایت است:
+
+```bash
+stat -f '%z' audio/001.mp3
+```
+
+3. فید را بسازید و دیپلوی کنید:
+
+```bash
+npm run build
+git add . && git commit -m "Add episode 1" && git push
+```
+
+هر push به `main` توسط Vercel دیپلوی میشود و `feed.xml` هم بهروز میشود.
+
+## نکات مهم
+
+- فایل صوتی حتماً با HTTPS و آدرس دائمی در دسترس باشد و از `Range` requests پشتیبانی کند (Vercel این را انجام میدهد).
+- قبل از ارسال به اپ استورها، اپیزود «نمونه» را از `data/episodes.json` حذف کنید.
+- فید را با ابزارهایی مثل Podbase / Cast Feed Validator بررسی کنید، سپس در Apple Podcasts Connect، Spotify for Creators و Podcast Index ثبت کنید.
 
 ## توسعه محلی
 
-فایل `index.html` را مستقیماً در مرورگر باز کنید یا با یه سرور ساده:
-
 ```bash
+npm run build
 python3 -m http.server 8000
-# سپس http://localhost:8000
-```
-
-## دیپلوی
-
-هر push به شاخه `main` بهطور خودکار توسط Vercel دیپلوی میشود.
-
-برای دیپلوی دستی:
-
-```bash
-vercel --prod
+# http://localhost:8000
 ```

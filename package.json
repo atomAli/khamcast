@@ -1,0 +1,10 @@
+{
+  "name": "khamcast",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Podcast feed and intro page for khamcast.com",
+  "scripts": {
+    "build": "node scripts/generate-feed.mjs",
+    "vercel-build": "npm run build"
+  }
+}
