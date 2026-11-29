@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "Podcast feed and intro page for khamcast.com",
+  "dependencies": {
+    "@vercel/functions": "^3.12.0"
+  },
   "scripts": {
     "build": "node scripts/generate-feed.mjs",
     "vercel-build": "npm run build"
