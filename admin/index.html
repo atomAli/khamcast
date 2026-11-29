@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت Khamcast</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%236c5ce7'/%3E%3Cpath d='M28 42v16M44 30v40M60 36v28M76 44v12' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0a0a12;
+      --card: rgba(255,255,255,.045);
+      --line: rgba(255,255,255,.11);
+      --text: #f5f5fa;
+      --muted: #a5a5b8;
+      --accent: #6c5ce7;
+      --accent2: #00d2ff;
+      --ok: #4ade80;
+      --err: #f87171;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 10% 0%, rgba(108,92,231,.22), transparent 40%),
+                  radial-gradient(circle at 90% 100%, rgba(0,210,255,.14), transparent 40%),
+                  var(--bg);
+      line-height: 1.8;
+      padding-bottom: 60px;
+    }
+    .wrap { max-width: 960px; margin: auto; padding: 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; direction: ltr; }
+    .brand i {
+      width: 38px; height: 38px; border-radius: 11px; display: inline-block;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 8px 24px rgba(108,92,231,.4);
+    }
+    .badge { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; direction: ltr; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 26px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(10px);
+    }
+    h1 { font-size: 26px; margin-bottom: 8px; }
+    h2 { font-size: 20px; margin-bottom: 6px; }
+    .lead { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+    label { display: block; font-size: 13px; color: #cfc7ff; margin: 14px 0 6px; }
+    input[type=text], input[type=email], input[type=password], input[type=number],
+    input[type=datetime-local], textarea, select {
+      width: 100%;
+      background: rgba(0,0,0,.28);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.9; }
+    input[type=file] {
+      width: 100%; font-size: 13px; padding: 10px; color: var(--muted);
+      border: 1px dashed var(--line); border-radius: 10px; margin-top: 6px;
+    }
+    input[type=file]::file-selector-button {
+      background: rgba(108,92,231,.25); color: #cfc7ff; border: 0;
+      border-radius: 8px; padding: 8px 14px; margin-left: 10px; cursor: pointer; font: inherit;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .check { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--muted); }
+    .check input { width: auto; accent-color: var(--accent); }
+
+    button {
+      border: 0; cursor: pointer; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700;
+      color: #fff; padding: 11px 20px; margin-top: 18px;
+      background: linear-gradient(135deg, var(--accent), #8b6cf0);
+      transition: transform .2s, box-shadow .2s, opacity .2s;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(108,92,231,.4); }
+    button:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+    button.ghost { background: rgba(255,255,255,.07); border: 1px solid var(--line); font-weight: 400; }
+    button.danger { background: rgba(248,113,113,.16); border: 1px solid rgba(248,113,113,.4); color: #fca5a5; font-weight: 400; padding: 7px 14px; margin: 0; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tabs button { margin: 0; background: rgba(255,255,255,.06); border: 1px solid var(--line); font-weight: 400; }
+    .tabs button.active { background: linear-gradient(135deg, var(--accent), #8b6cf0); border-color: transparent; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .episode {
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+      margin-bottom: 12px; background: rgba(0,0,0,.18);
+    }
+    .episode-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .episode h3 { font-size: 16px; margin: 6px 0; }
+    .episode p { font-size: 13px; color: var(--muted); line-height: 1.8; margin-bottom: 10px; }
+    .meta { font-size: 12px; color: #cfc7ff; direction: ltr; }
+    .episode audio { width: 100%; height: 38px; margin-top: 6px; }
+
+    details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+    summary { cursor: pointer; color: #cfc7ff; font-size: 14px; }
+    details ol { margin: 12px 0 0 20px; color: var(--muted); font-size: 13px; line-height: 2; }
+    code { direction: ltr; display: inline-block; background: rgba(0,0,0,.35); padding: 1px 6px; border-radius: 5px; font-size: 12px; color: #a99bff; }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120%);
+      background: #16213a; border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 22px; font-size: 14px; z-index: 10; transition: transform .3s; max-width: 90vw;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.ok { border-color: rgba(74,222,128,.5); color: var(--ok); }
+    #toast.err { border-color: rgba(248,113,113,.5); color: var(--err); }
+    .hint { font-size: 12px; color: #76768c; margin-top: 8px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 520px) { .wrap { padding: 16px; } .card { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><i></i> Khamcast / Admin</div>
+      <span class="badge" id="connBadge">○ متصل نیست</span>
+    </header>
+
+    <section class="card" id="loginCard">
+      <h1>پنل مدیریت پادکست 🎙</h1>
+      <p class="lead">برای اضافه کردن اپیزود یا ویرایش تنظیمات، یک توکن GitHub وارد کنید. توکن فقط در همین مرورگر ذخیره میشود.</p>
+      <label for="token">GitHub Personal Access Token</label>
+      <input type="password" id="token" placeholder="github_pat_..." autocomplete="off" />
+      <button id="loginBtn">ورود و بارگذاری اطلاعات</button>
+      <details>
+        <summary>چطور توکن بسازم؟</summary>
+        <ol>
+          <li>به <code>github.com/settings/personal-access-tokens</code> بروید.</li>
+          <li><code>Generate new token</code> → نوع Fine-grained را انتخاب کنید.</li>
+          <li>دسترسی مخزن را روی <code>Only select repositories</code> بذارید و <code>atomAli/khamcast</code> را انتخاب کنید.</li>
+          <li>در Permissions، قسمت <code>Contents</code> را <code>Read and write</code> کنید.</li>
+          <li>توکن را کپی و در بالا بچسبانید.</li>
+        </ol>
+      </details>
+    </section>
+
+    <main id="app" hidden>
+      <div class="tabs">
+        <button class="active" data-tab="episode">➕ اپیزود جدید</button>
+        <button data-tab="episodes">📻 اپیزودها</button>
+        <button data-tab="show">⚙️ تنظیمات نمایش</button>
+        <button data-tab="cover">🖼 جلد پادکست</button>
+        <button class="ghost" id="logoutBtn">خروج</button>
+      </div>
+
+      <section class="panel active" id="tab-episode">
+        <div class="card">
+          <h2>اپیزود جدید آپلود کن</h2>
+          <p class="lead">فایل صوتی را انتخاب کن، مدتزمان بهطور خودکار از فایل خوانده میشود. بعد از ذخیره، Vercel بهطور خودکار سایت و فید را دیپلوی میکند.</p>
+          <form id="episodeForm">
+            <div class="row">
+              <div><label for="epNumber">شماره اپیزود</label><input type="number" id="epNumber" min="1" required /></div>
+              <div><label for="epDate">تاریخ انتشار</label><input type="datetime-local" id="epDate" required /></div>
+            </div>
+            <label for="epTitle">عنوان</label>
+            <input type="text" id="epTitle" required placeholder="عنوان قسمت" />
+            <label for="epDesc">توضیحات</label>
+            <textarea id="epDesc" required placeholder="درباره این قسمت بنویسید..."></textarea>
+            <div class="row">
+              <div>
+                <label for="audioFile">فایل صوتی (MP3)</label>
+                <input type="file" id="audioFile" accept="audio/*,.mp3" required />
+              </div>
+              <div>
+                <label for="epDuration">مدتزمان (خودکار پر میشود)</label>
+                <input type="text" id="epDuration" placeholder="28:45" />
+                <p class="hint" id="fileInfo">هنوز فایلی انتخاب نشده است.</p>
+              </div>
+            </div>
+            <button type="submit" id="epSubmit">ذخیره و دیپلوی اپیزود</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-episodes">
+        <div class="card">
+          <h2>اپیزودهای موجود</h2>
+          <p class="lead">حذف از فید، فایل صوتی را از مخزن پاک نمیکند.</p>
+          <div id="episodeList"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-show">
+        <div class="card">
+          <h2>اطلاعات نمایش</h2>
+          <p class="lead">این مقادیر در فید RSS استفاده میشوند. ایمیل Owner حتماً معتبر باشد.</p>
+          <form id="showForm">
+            <div class="row">
+              <div><label for="sTitle">نام پادکست</label><input type="text" id="sTitle" /></div>
+              <div><label for="sAuthor">نویسنده / مجری</label><input type="text" id="sAuthor" /></div>
+            </div>
+            <label for="sDesc">توضیحات</label><textarea id="sDesc"></textarea>
+            <div class="row">
+              <div><label for="sOwnerName">نامOwner</label><input type="text" id="sOwnerName" /></div>
+              <div><label for="sOwnerEmail">ایمیلOwner</label><input type="email" id="sOwnerEmail" /></div>
+            </div>
+            <div class="row">
+              <div><label for="sCategory">دستهبندی اصلی</label><input type="text" id="sCategory" /></div>
+              <div><label for="sSubCategory">زردسته</label><input type="text" id="sSubCategory" /></div>
+            </div>
+            <div class="row">
+              <div><label for="sLanguage">زبان</label><input type="text" id="sLanguage" /></div>
+              <div><label for="sCopyright">کپی رایت</label><input type="text" id="sCopyright" /></div>
+            </div>
+            <label class="check"><input type="checkbox" id="sExplicit" /> محتوای حساس (Explicit)</label>
+            <button type="submit" id="showSubmit">ذخیره تنظیمات</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-cover">
+        <div class="card">
+          <h2>جلد پادکست</h2>
+          <p class="lead">ابعاد ۱۴۰۰×۱۴۰۰ و حجم زیر ۵۱۲KB. اپ استورها این سایز را الزامی میدانند.</p>
+          <img id="coverPreview" src="/cover.jpg" alt="جلد فعلی" style="width:180px;border-radius:16px;margin-bottom:14px;border:1px solid var(--line)" />
+          <label for="coverFile">فایل جلد جدید (JPG/PNG)</label>
+          <input type="file" id="coverFile" accept="image/jpeg,image/png" />
+          <p class="hint" id="coverInfo"></p>
+          <button id="coverUpload">آپلود جلد جدید</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const REPO = 'atomAli/khamcast';
+    const BRANCH = 'main';
+    const API = `https://api.github.com/repos/${REPO}/contents`;
+    const TOKEN_KEY = 'khamcast_gh_token';
+    const $ = (id) => document.getElementById(id);
+
+    let token = localStorage.getItem(TOKEN_KEY) || '';
+    let showData = null;
+    let episodesData = [];
+
+    if (token) $('token').value = token;
+
+    function toast(message, type = '') {
+      const el = $('toast');
+      el.textContent = message;
+      el.className = 'show ' + type;
+      setTimeout(() => { el.className = ''; }, 4200);
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+    function base64ToBytes(base64) {
+      const binary = atob((base64 || '').replace(/\s/g, ''));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+    const encodeText = (text) => bytesToBase64(new TextEncoder().encode(text));
+    const decodeText = (base64) => new TextDecoder().decode(base64ToBytes(base64));
+
+    function ghHeaders() {
+      return {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json'
+      };
+    }
+
+    async function getContent(path) {
+      const res = await fetch(`${API}/${path}?ref=${BRANCH}`, { headers: ghHeaders() });
+      if (!res.ok) throw new Error(`خواندن ${path} ناموفق بود (${res.status})`);
+      const json = await res.json();
+      return { content: decodeText(json.content), sha: json.sha };
+    }
+
+    async function putContent(path, content, message, sha = null) {
+      const body = { message, content: typeof content === 'string' ? encodeText(content) : bytesToBase64(content), branch: BRANCH };
+      if (sha) body.sha = sha;
+      const res = await fetch(`${API}/${path}`, {
+        method: 'PUT',
+        headers: ghHeaders(),
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({}));
+        throw new Error(`ذخیره ${path} ناموفق بود (${res.status}): ${error.message || ''}`);
+      }
+      return res.json();
+    }
+
+    function esc(value = '') {
+      return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    }
+    const rssDate = (value) => new Date(value).toUTCString();
+    const bool = (value) => (value === true || value === 'true' ? 'true' : 'false');
+
+    function buildFeed(show, episodes) {
+      const feedUrl = `${show.link.replace(/\/$/, '')}/feed.xml`;
+      const channel = [
+        `    <title>${esc(show.title)}</title>`,
+        `    <link>${esc(show.link)}</link>`,
+        `    <atom:link href="${esc(feedUrl)}" rel="self" type="application/rss+xml" />`,
+        `    <description>${esc(show.description)}</description>`,
+        `    <language>${esc(show.language || 'fa')}</language>`,
+        `    <copyright>${esc(show.copyright || '')}</copyright>`,
+        `    <managingEditor>${esc(show.ownerEmail || show.email || '')} (${esc(show.author || '')})</managingEditor>`,
+        `    <webMaster>${esc(show.ownerEmail || show.email || '')} (${esc(show.author || '')})</webMaster>`,
+        `    <lastBuildDate>${rssDate(new Date())}</lastBuildDate>`,
+        `    <generator>Khamcast admin</generator>`,
+        `    <itunes:type>episodic</itunes:type>`,
+        `    <itunes:author>${esc(show.author || '')}</itunes:author>`,
+        `    <itunes:summary>${esc(show.description)}</itunes:summary>`,
+        `    <itunes:owner>`,
+        `      <itunes:name>${esc(show.ownerName || show.author || '')}</itunes:name>`,
+        `      <itunes:email>${esc(show.ownerEmail || show.email || '')}</itunes:email>`,
+        `    </itunes:owner>`,
+        show.image ? `    <itunes:image href="${esc(show.image)}" />` : null,
+        `    <itunes:explicit>${bool(show.explicit)}</itunes:explicit>`,
+        show.category ? `    <itunes:category text="${esc(show.category)}">${show.subcategory ? `\n      <itunes:category text="${esc(show.subcategory)}" />\n    ` : ''}</itunes:category>` : null
+      ].filter(Boolean);
+
+      const items = episodes.map((ep, index) => {
+        const number = ep.number ?? index + 1;
+        return [
+          '    <item>',
+          `      <title>${esc(ep.title)}</title>`,
+          `      <description>${esc(ep.description || '')}</description>`,
+          `      <itunes:summary>${esc(ep.description || '')}</itunes:summary>`,
+          `      <itunes:author>${esc(show.author || '')}</itunes:author>`,
+          `      <itunes:episode>${number}</itunes:episode>`,
+          `      <itunes:episodeType>${esc(ep.type || 'full')}</itunes:episodeType>`,
+          `      <itunes:duration>${esc(ep.duration || '00:00')}</itunes:duration>`,
+          `      <itunes:explicit>${bool(ep.explicit ?? show.explicit)}</itunes:explicit>`,
+          ep.image ? `      <itunes:image href="${esc(ep.image)}" />` : null,
+          `      <enclosure url="${esc(ep.audioUrl)}" length="${Number(ep.bytes) || 0}" type="audio/mpeg" />`,
+          `      <guid isPermaLink="false">${esc(ep.guid || `${feedUrl}#episode-${number}`)}</guid>`,
+          `      <pubDate>${rssDate(ep.pubDate)}</pubDate>`,
+          '    </item>'
+        ].filter(Boolean).join('\n');
+      });
+
+      return [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">',
+        '  <channel>',
+        channel.join('\n'),
+        items.join('\n'),
+        '  </channel>',
+        '</rss>',
+        ''
+      ].join('\n');
+    }
+
+    async function saveFeedAndEpisodes(message) {
+      const episodesFile = await getContent('data/episodes.json');
+      await putContent('data/episodes.json', JSON.stringify(episodesData, null, 2) + '\n', message, episodesFile.sha);
+      const feedFile = await getContent('feed.xml');
+      await putContent('feed.xml', buildFeed(showData, episodesData), message, feedFile.sha);
+    }
+
+    function formatDuration(seconds) {
+      if (!Number.isFinite(seconds)) return '';
+      const total = Math.round(seconds);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function defaultDate() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+
+    function fillShowForm() {
+      $('sTitle').value = showData.title || '';
+      $('sAuthor').value = showData.author || '';
+      $('sDesc').value = showData.description || '';
+      $('sOwnerName').value = showData.ownerName || '';
+      $('sOwnerEmail').value = showData.ownerEmail || showData.email || '';
+      $('sCategory').value = showData.category || '';
+      $('sSubCategory').value = showData.subcategory || '';
+      $('sLanguage').value = showData.language || '';
+      $('sCopyright').value = showData.copyright || '';
+      $('sExplicit').checked = bool(showData.explicit);
+    }
+
+    function renderEpisodes() {
+      const list = $('episodeList');
+      list.innerHTML = '';
+      const sorted = episodesData.slice().sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+      if (!sorted.length) {
+        list.innerHTML = '<p class="lead">هنوز اپیزودی وجود ندارد.</p>';
+        return;
+      }
+      sorted.forEach((ep) => {
+        const card = document.createElement('div');
+        card.className = 'episode';
+        const top = document.createElement('div');
+        top.className = 'episode-top';
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        meta.textContent = `EP ${ep.number} · ${ep.duration || '--:--'} · ${new Date(ep.pubDate).toLocaleDateString('fa-IR')}`;
+        const del = document.createElement('button');
+        del.className = 'danger';
+        del.textContent = 'حذف از فید';
+        del.onclick = () => removeEpisode(ep);
+        top.append(meta, del);
+        const title = document.createElement('h3');
+        title.textContent = ep.title;
+        const desc = document.createElement('p');
+        desc.textContent = ep.description || '';
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'none';
+        audio.src = ep.audioUrl;
+        card.append(top, title, desc, audio);
+        list.appendChild(card);
+      });
+    }
+
+    async function removeEpisode(ep) {
+      if (!confirm(`«${ep.title}» از فید حذف شود؟ فایل صوتی باقی میماند.`)) return;
+      episodesData = episodesData.filter((item) => item !== ep);
+      try {
+        await saveFeedAndEpisodes(`Remove episode ${ep.number}`);
+        renderEpisodes();
+        toast('اپیزود از فید حذف شد ✅', 'ok');
+      } catch (error) {
+        toast(error.message, 'err');
+      }
+    }
+
+    async function init() {
+      try {
+        const show = await getContent('data/show.json');
+        const episodes = await getContent('data/episodes.json');
+        showData = JSON.parse(show.content);
+        episodesData = JSON.parse(episodes.content);
+        $('loginCard').hidden = true;
+        $('app').hidden = false;
+        $('connBadge').textContent = '● متصل به atomAli/khamcast';
+        $('connBadge').style.color = 'var(--ok)';
+        $('epNumber').value = Math.max(0, ...episodesData.map((e) => Number(e.number) || 0)) + 1;
+        $('epDate').value = defaultDate();
+        fillShowForm();
+        renderEpisodes();
+      } catch (error) {
+        localStorage.removeItem(TOKEN_KEY);
+        toast(error.message + ' — لطفاً توکن را بررسی کنید.', 'err');
+      }
+    }
+
+    $('loginBtn').onclick = () => {
+      const value = $('token').value.trim();
+      if (!value) return toast('توکن را وارد کنید.', 'err');
+      token = value;
+      localStorage.setItem(TOKEN_KEY, token);
+      init();
+    };
+
+    $('logoutBtn').onclick = () => {
+      localStorage.removeItem(TOKEN_KEY);
+      token = '';
+      $('token').value = '';
+      $('app').hidden = true;
+      $('loginCard').hidden = false;
+      $('connBadge').textContent = '○ متصل نیست';
+      $('connBadge').style.color = '';
+      toast('خارج شدید.');
+    };
+
+    document.querySelectorAll('.tabs button[data-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tabs button[data-tab]').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    $('audioFile').onchange = () => {
+      const file = $('audioFile').files[0];
+      if (!file) return;
+      $('fileInfo').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB — در حال خواندن مدتزمان...`;
+      const audio = new Audio();
+      audio.preload = 'metadata';
+      audio.src = URL.createObjectURL(file);
+      audio.onloadedmetadata = () => {
+        $('epDuration').value = formatDuration(audio.duration);
+        $('fileInfo').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB · ${formatDuration(audio.duration)}`;
+        URL.revokeObjectURL(audio.src);
+      };
+      audio.onerror = () => {
+        $('fileInfo').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB — مدتزمان بهصورت دستی وارد کنید.`;
+      };
+    };
+
+    $('episodeForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const file = $('audioFile').files[0];
+      const number = Number($('epNumber').value);
+      if (!file || !number) return toast('فایل و شماره اپیزود لازم است.', 'err');
+      const filename = `audio/${String(number).padStart(3, '0')}.mp3`;
+      if (episodesData.some((ep) => Number(ep.number) === number) && !confirm('شماره این اپیزود قبلاً وجود دارد. جایگزین شود؟')) return;
+
+      const button = $('epSubmit');
+      button.disabled = true;
+      button.textContent = 'در حال آپلود...';
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        let existingSha = null;
+        try { existingSha = (await getContent(filename)).sha; } catch (_) {}
+        await putContent(filename, bytes, `Add audio for episode ${number}`, existingSha);
+
+        episodesData.push({
+          number,
+          title: $('epTitle').value.trim(),
+          description: $('epDesc').value.trim(),
+          pubDate: new Date($('epDate').value).toISOString(),
+          audioUrl: `${showData.link.replace(/\/$/, '')}/${filename}`,
+          bytes: file.size,
+          duration: $('epDuration').value.trim() || '00:00',
+          image: showData.image,
+          explicit: bool(showData.explicit)
+        });
+
+        await saveFeedAndEpisodes(`Add episode ${number}: ${$('epTitle').value.trim()}`);
+        renderEpisodes();
+        $('episodeForm').reset();
+        $('epNumber').value = Math.max(0, ...episodesData.map((ep) => Number(ep.number) || 0)) + 1;
+        $('epDate').value = defaultDate();
+        toast('اپیزود ذخیره شد! حدود ۱۰ ثانیه دیگر دیپلوی میشود 🎉', 'ok');
+      } catch (error) {
+        toast(error.message, 'err');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'ذخیره و دیپلوی اپیزود';
+      }
+    };
+
+    $('showForm').onsubmit = async (e) => {
+      e.preventDefault();
+      Object.assign(showData, {
+        title: $('sTitle').value.trim(),
+        author: $('sAuthor').value.trim(),
+        description: $('sDesc').value.trim(),
+        ownerName: $('sOwnerName').value.trim(),
+        ownerEmail: $('sOwnerEmail').value.trim(),
+        email: $('sOwnerEmail').value.trim(),
+        category: $('sCategory').value.trim(),
+        subcategory: $('sSubCategory').value.trim(),
+        language: $('sLanguage').value.trim(),
+        copyright: $('sCopyright').value.trim(),
+        explicit: $('sExplicit').checked
+      });
+      try {
+        const file = await getContent('data/show.json');
+        await putContent('data/show.json', JSON.stringify(showData, null, 2) + '\n', 'Update show settings', file.sha);
+        const feedFile = await getContent('feed.xml');
+        await putContent('feed.xml', buildFeed(showData, episodesData), 'Update feed after settings change', feedFile.sha);
+        toast('تنظیمات ذخیره شد ✅', 'ok');
+      } catch (error) {
+        toast(error.message, 'err');
+      }
+    };
+
+    $('coverFile').onchange = () => {
+      const file = $('coverFile').files[0];
+      if (!file) return;
+      $('coverInfo').textContent = `${(file.size / 1024).toFixed(0)} KB`;
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      img.onload = () => {
+        const valid = img.width === 1400 && img.height === 1400 && file.size < 512 * 1024;
+        $('coverInfo').textContent = `${img.width}×${img.height} · ${(file.size / 1024).toFixed(0)} KB` + (valid ? ' ✓' : ' — بهتر است ۱۴۰۰×۱۴۰۰ و زیر ۵۱۲KB باشد');
+        URL.revokeObjectURL(img.src);
+      };
+    };
+
+    $('coverUpload').onclick = async () => {
+      const file = $('coverFile').files[0];
+      if (!file) return toast('فایل جلد را انتخاب کنید.', 'err');
+      const button = $('coverUpload');
+      button.disabled = true;
+      button.textContent = 'در حال آپلود...';
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const existing = await getContent('cover.jpg');
+        await putContent('cover.jpg', bytes, 'Update cover art', existing.sha);
+        showData.image = `${showData.link.replace(/\/$/, '')}/cover.jpg`;
+        const showFile = await getContent('data/show.json');
+        await putContent('data/show.json', JSON.stringify(showData, null, 2) + '\n', 'Update cover URL', showFile.sha);
+        $('coverPreview').src = URL.createObjectURL(file);
+        toast('جلد جدید آپلود شد ✅', 'ok');
+      } catch (error) {
+        toast(error.message, 'err');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'آپلود جلد جدید';
+      }
+    };
+
+    if (token) init();
+  </script>
+</body>
+</html>
