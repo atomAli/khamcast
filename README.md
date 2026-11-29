@@ -1,6 +1,6 @@
 # Khamcast
 
-صفحه معرفی و پادکست [khamcast.com](https://khamcast.com).
+صفحه معرفی و پادکست پیکسلی [khamcast.com](https://khamcast.com) 🎙🍄 — با فونت Unixel و گرافیک 8-bit.
 
 ## ساختار
 
